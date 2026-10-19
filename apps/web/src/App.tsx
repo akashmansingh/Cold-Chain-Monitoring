@@ -49,7 +49,12 @@ export default function App() {
 
   return (
     <div className={`app theme-${theme}`} id="top">
-      <Sidebar activeView={view} onNavigate={navigate} />
+      <Sidebar
+        activeView={view}
+        onNavigate={navigate}
+        gatewayHeartbeatIso={latestRecordedAt}
+        isGatewayOnline={reportingCount !== undefined ? reportingCount > 0 : true}
+      />
       <div className="content">
         <Header
           onRefresh={reload}
