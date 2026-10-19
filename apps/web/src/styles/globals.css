@@ -794,6 +794,31 @@ body[data-theme='dark'] .delta-negative {
   color: var(--text-muted);
 }
 
+/* TailAdmin Asymmetric Main Grid (8 cols / 4 cols) */
+.tailadmin-main-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 24px;
+}
+
+.grid-left-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.grid-right-col {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 1080px) {
+  .tailadmin-main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Asymmetric Analysis Row: 7 col / 5 col */
 .analysis-grid {
   display: grid;
@@ -1960,44 +1985,15 @@ td small {
   }
 
   .sidebar {
-    width: 240px !important;
+    width: 260px !important;
     transform: translateX(-100%);
     transition: transform var(--duration-fast) var(--ease-restrained);
     z-index: 30;
-    padding: 20px 14px !important;
+    padding: 16px 14px !important;
   }
 
   .sidebar.mobile-open {
     transform: translateX(0);
-  }
-
-  .sidebar .side-footer {
-    display: block !important;
-  }
-
-  .sidebar .brand {
-    font-size: 15px !important;
-    padding: 4px 10px 24px !important;
-  }
-
-  .sidebar nav button,
-  .sidebar nav a {
-    justify-content: flex-start !important;
-    font-size: 13px !important;
-    padding: 10px 12px !important;
-  }
-
-  .mobile-menu-btn {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 6px 10px;
-    border-radius: 6px;
-    font-size: 14px;
-    cursor: pointer;
   }
 
   .content {
@@ -2006,30 +2002,27 @@ td small {
     padding: 0 16px 24px;
   }
 
-  .header {
+  .tailadmin-header {
     min-height: 56px;
-    padding: 10px 0;
+    padding: 8px 0;
+    gap: 8px;
   }
 
-  .header h1 {
-    font-size: 18px;
-  }
-
-  .updated {
+  .command-kbd {
     display: none;
   }
 
-  .kpi-strip {
-    grid-template-columns: 1fr;
+  .user-name,
+  .user-chevron {
+    display: none;
   }
 
-  .kpi-item {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
+  .user-profile-pill {
+    padding: 3px;
   }
 
-  .kpi-item:last-child {
-    border-bottom: none;
+  .mobile-menu-btn {
+    display: inline-flex !important;
   }
 }
 
