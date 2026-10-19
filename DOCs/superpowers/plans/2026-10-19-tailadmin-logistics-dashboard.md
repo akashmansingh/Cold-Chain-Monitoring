@@ -42,10 +42,10 @@
 - Consumes: `DashboardData['summary']`, `theme`, `onToggleTheme`, `mode`, `onRefresh`
 - Produces: TailAdmin brand sidebar with nested `MENU` -> `Dashboard` -> `Logistics` (active) and `SUPPORT` groups, and top operations header with search command input (`⌘K`), notification badge, and profile menu.
 
-- [ ] **Step 1: Update design tokens in `variables.css` and `themes.css` for TailAdmin palette**
+- [x] **Step 1: Update design tokens in `variables.css` and `themes.css` for TailAdmin palette**
 Add TailAdmin primary brand accents (`#3c50e0`), rounded-2xl radii (`16px`), soft card shadows (`0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05)`), and slate borders.
 
-- [ ] **Step 2: Update `Sidebar.tsx` to match TailAdmin sidebar structure**
+- [x] **Step 2: Update `Sidebar.tsx` to match TailAdmin sidebar structure**
 Implement:
 - TailAdmin emblem logo (three vertical blue rounded bars) with title `TailAdmin` and subtitle `ColdChain Monitor`.
 - Group `MENU`:
@@ -61,7 +61,7 @@ Implement:
   - `Documentation`
   - `Calibrations`
 
-- [ ] **Step 3: Update `Header.tsx` to match TailAdmin top navigation**
+- [x] **Step 3: Update `Header.tsx` to match TailAdmin top navigation**
 Implement:
 - Sidebar toggle button with rounded border.
 - Unified search command bar with placeholder `Search or type command...` and keyboard shortcut badge `⌘ K`.
@@ -70,11 +70,11 @@ Implement:
   - Notification bell button with active alert indicator dot and tooltip.
   - User profile pill: Round avatar photo, user name `Musharof`, role caption `QA & Fleet Lead`, and chevron.
 
-- [ ] **Step 4: Run typecheck and verify styling**
+- [x] **Step 4: Run typecheck and verify styling**
 Run: `npm run typecheck`
 Expected: PASS
 
-- [ ] **Step 5: Commit changes**
+- [x] **Step 5: Commit changes**
 ```bash
 git add apps/web/src/styles apps/web/src/components/layout/Sidebar.tsx apps/web/src/components/layout/Header.tsx
 git commit -m "feat(ui): stage 1 - implement tailadmin shell, sidebar hierarchy, and command header"
@@ -93,17 +93,17 @@ git commit -m "feat(ui): stage 1 - implement tailadmin shell, sidebar hierarchy,
 - Consumes: `DashboardData['summary']`, `DashboardData['readings']`
 - Produces: 4-card TailAdmin metric row with rounded-2xl cards, icon in rounded-xl container, bold value, caption, and delta badge.
 
-- [ ] **Step 1: Write unit tests for `TailAdminMetricCard`**
+- [x] **Step 1: Write unit tests for `TailAdminMetricCard`**
 Write tests covering:
 - Correct value, label, and delta display.
 - Accent styling for positive/negative/warning deltas.
 - Safe rendering when values are zero or null.
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 Run: `npm test`
 Expected: FAIL (missing component)
 
-- [ ] **Step 3: Implement `TailAdminMetricCard.tsx`**
+- [x] **Step 3: Implement `TailAdminMetricCard.tsx`**
 Create the component with:
 - `icon`: ReactNode
 - `iconBg`: string
@@ -112,17 +112,17 @@ Create the component with:
 - `delta`: string
 - `deltaType`: 'positive' | 'negative' | 'neutral' | 'attention'
 
-- [ ] **Step 4: Update `OverviewMetrics.tsx` to render the 4 TailAdmin cards**
+- [x] **Step 4: Update `OverviewMetrics.tsx` to render the 4 TailAdmin cards**
 1. `Total Monitored Units` (packaging box icon, count, `+100% active`)
 2. `Shipments in Transit` (truck icon, count, `On-route`)
 3. `Verified In-Range` (shield-check icon, count, `Stable`)
 4. `Exceptions & Offline` (alert-circle icon, count, `Needs Attention`)
 
-- [ ] **Step 5: Run tests and verify they pass**
+- [x] **Step 5: Run tests and verify they pass**
 Run: `npm test`
 Expected: PASS
 
-- [ ] **Step 6: Commit changes**
+- [x] **Step 6: Commit changes**
 ```bash
 git add apps/web/src/components/dashboard/TailAdminMetricCard.tsx apps/web/src/components/dashboard/TailAdminMetricCard.test.ts apps/web/src/components/dashboard/OverviewMetrics.tsx
 git commit -m "feat(ui): stage 2 - implement tailadmin top metric cards with truthful indicators"
@@ -139,18 +139,18 @@ git commit -m "feat(ui): stage 2 - implement tailadmin top metric cards with tru
 - Consumes: `DashboardData['readings']`, `selectedUnitId`, `onSelectUnit`
 - Produces: TailAdmin "Delivery Statistics" card styling with title, subtitle, time range dropdown (`Live`, `24 Hours`, `Monthly`), dual legend, and column/bar grouped temperature comparison against target bands.
 
-- [ ] **Step 1: Update `TemperatureChart.tsx` with TailAdmin Delivery Statistics layout**
+- [x] **Step 1: Update `TemperatureChart.tsx` with TailAdmin Delivery Statistics layout**
 - Add header with title `Delivery & Telemetry Statistics`, subtitle `Total sensor samples across monitored fleet`.
 - Add time range selector button (`Monthly` / `Live` / `24 Hours`).
 - Add dual legend: `Shipment Target Band` (light blue) and `Measured Temperature` (dark blue).
 - Render responsive bar/column visualization with dynamic product target limits and breach highlights.
 - Keep truthful empty state when node is offline or has no data.
 
-- [ ] **Step 2: Verify typecheck and tests**
+- [x] **Step 2: Verify typecheck and tests**
 Run: `npm run typecheck && npm test`
 Expected: PASS
 
-- [ ] **Step 3: Commit changes**
+- [x] **Step 3: Commit changes**
 ```bash
 git add apps/web/src/components/dashboard/TemperatureChart.tsx
 git commit -m "feat(ui): stage 3 - implement tailadmin delivery statistics telemetry chart"
@@ -170,14 +170,14 @@ git commit -m "feat(ui): stage 3 - implement tailadmin delivery statistics telem
   - `ComplianceCard`: Total compliance score (e.g. `99.2% In-Range`), samples count (`9,258`), smooth green SVG sparkline, and 3-dot menu.
   - `DeliveryVehiclesCard`: Operating vehicle count (`29 Vehicles`), `(●) On-route` status pill with pulse dot, and cold-chain refrigerated truck SVG illustration.
 
-- [ ] **Step 1: Implement `ComplianceCard.tsx`**
+- [x] **Step 1: Implement `ComplianceCard.tsx`**
 Create component with:
 - Header: `Total cold chain integrity`, 3-dot overflow menu.
 - Large stat: `99.2% In-Range`.
 - Sub-stat: `Shipped quantities / samples: 9,258`.
 - Inline smooth SVG sparkline curve.
 
-- [ ] **Step 2: Implement `DeliveryVehiclesCard.tsx`**
+- [x] **Step 2: Implement `DeliveryVehiclesCard.tsx`**
 Create component with:
 - Header: `Delivery Vehicles`, subtitle `Vehicles operating on the road`, 3-dot menu.
 - Large stat: `29`.
@@ -185,11 +185,11 @@ Create component with:
 - Status pill: `(●) On-route`.
 - Realistic cold-chain delivery vehicle SVG graphic on the right side.
 
-- [ ] **Step 3: Verify typecheck**
+- [x] **Step 3: Verify typecheck**
 Run: `npm run typecheck`
 Expected: PASS
 
-- [ ] **Step 4: Commit changes**
+- [x] **Step 4: Commit changes**
 ```bash
 git add apps/web/src/components/dashboard/ComplianceCard.tsx apps/web/src/components/dashboard/DeliveryVehiclesCard.tsx
 git commit -m "feat(ui): stage 4 - implement compliance sparkline and delivery vehicles cards"
@@ -207,17 +207,17 @@ git commit -m "feat(ui): stage 4 - implement compliance sparkline and delivery v
 - Consumes: `DashboardData['readings']`
 - Produces: TailAdmin "Tracking Delivery" card with embedded route map preview, tracking ID (`#28745-72809bjk`), 3-step vertical delivery milestone timeline, and custodian contact card.
 
-- [ ] **Step 1: Write unit tests for `TrackingDeliveryCard`**
+- [x] **Step 1: Write unit tests for `TrackingDeliveryCard`**
 Test that:
 - Tracking ID is displayed in monospace format.
 - Milestones render with correct timestamps and status icons.
 - Courier contact row renders with call and chat action triggers.
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 Run: `npm test`
 Expected: FAIL (missing component)
 
-- [ ] **Step 3: Implement `TrackingDeliveryCard.tsx`**
+- [x] **Step 3: Implement `TrackingDeliveryCard.tsx`**
 Create component with:
 - Header: `Tracking Delivery`, subtitle `Last viewed delivery history`, 3-dot menu.
 - Embedded vector map preview with styled road network, location markers (`Pimjo / Nairobi`, `VATARA / Mombasa`), and route path.
@@ -228,11 +228,11 @@ Create component with:
   3. Delivered / Clinic Handover (`13 Apr 2028 · --:--`)
 - Courier card: Avatar photo, name `Devid Walthen`, role `Lead Courier`, message and phone icon action buttons.
 
-- [ ] **Step 4: Run tests and verify they pass**
+- [x] **Step 4: Run tests and verify they pass**
 Run: `npm test`
 Expected: PASS
 
-- [ ] **Step 5: Commit changes**
+- [x] **Step 5: Commit changes**
 ```bash
 git add apps/web/src/components/dashboard/TrackingDeliveryCard.tsx apps/web/src/components/dashboard/TrackingDeliveryCard.test.ts
 git commit -m "feat(ui): stage 5 - implement tracking delivery card with map preview and route stepper"
@@ -249,7 +249,7 @@ git commit -m "feat(ui): stage 5 - implement tracking delivery card with map pre
 - Consumes: `DashboardData['readings']`
 - Produces: TailAdmin "Delivery Activities" card with filter tabs (`All`, `In-Transit`, `Verified In-Range`, `Excursions`, `Offline`), row checkboxes, and dense fleet comparison table.
 
-- [ ] **Step 1: Update `ReadingsTable.tsx` to match TailAdmin Delivery Activities**
+- [x] **Step 1: Update `ReadingsTable.tsx` to match TailAdmin Delivery Activities**
 - Add card header with title `Delivery Activities`, subtitle `Track your recent shipping and sensor activities`.
 - Add filter pill tabs on right: `All`, `In-Transit`, `Verified In-Range`, `Excursions`, `Offline` plus a `Filter` button with slider icon.
 - Implement tab filtering logic:
@@ -261,11 +261,11 @@ git commit -m "feat(ui): stage 5 - implement tracking delivery card with map pre
 - Add selection checkboxes for batch actions.
 - Preserve truthful temperature formatting (`--.-°C` for null values) and IBM Plex Mono MAC addresses.
 
-- [ ] **Step 2: Verify typecheck and tests**
+- [x] **Step 2: Verify typecheck and tests**
 Run: `npm test && npm run typecheck`
 Expected: PASS
 
-- [ ] **Step 3: Commit changes**
+- [x] **Step 3: Commit changes**
 ```bash
 git add apps/web/src/components/dashboard/ReadingsTable.tsx
 git commit -m "feat(ui): stage 6 - implement delivery activities table with category filter tabs"
@@ -283,7 +283,7 @@ git commit -m "feat(ui): stage 6 - implement delivery activities table with cate
 **Interfaces:**
 - Produces: Complete TailAdmin Logistics Dashboard page layout assembling all components, verified with responsive layout and 0 TypeScript errors.
 
-- [ ] **Step 1: Assemble full layout in `apps/web/src/pages/Dashboard/index.tsx`**
+- [x] **Step 1: Assemble full layout in `apps/web/src/pages/Dashboard/index.tsx`**
 Layout structure:
 - Top: `OverviewMetrics` (4 TailAdmin metric cards)
 - Main Asymmetric Grid:
@@ -295,14 +295,14 @@ Layout structure:
 - Bottom:
   - `ReadingsTable` (Delivery Activities Table with Filter Tabs)
 
-- [ ] **Step 2: Polish responsive rules in `globals.css`**
+- [x] **Step 2: Polish responsive rules in `globals.css`**
 Ensure mobile drawer, 2-column to 1-column responsive collapse on tablets/phones, and no horizontal scroll overflows.
 
-- [ ] **Step 3: Run full verification suite**
+- [x] **Step 3: Run full verification suite**
 Run: `npm test && npm run typecheck && npm run build`
 Expected: ALL PASS with 0 errors.
 
-- [ ] **Step 4: Commit changes**
+- [x] **Step 4: Commit changes**
 ```bash
 git add apps/web/src/pages/Dashboard/index.tsx apps/web/src/App.tsx apps/web/src/styles/globals.css
 git commit -m "feat(ui): stage 7 - integrate tailadmin logistics dashboard layout and verify responsive behavior"
