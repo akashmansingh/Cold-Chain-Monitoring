@@ -177,7 +177,7 @@ export function ReadingsTable({ readings }: ReadingsTableProps) {
               const categoryDisplay = refrigerator.id === 'unit_3' ? 'Insulin Glargine' : 'Measles Vaccine';
               const companyDisplay = refrigerator.name;
               const routeDisplay = refrigerator.location === 'Transit' ? 'Nairobi-Mombasa' : 'Depot Stationary';
-              const arrivalTimeDisplay = node.lastSeenAt ? formatDate(node.lastSeenAt) : 'No heartbeat';
+              const arrivalTimeDisplay = node.lastSeenAt ? formatDate(node.lastSeenAt) : 'No signal';
 
               return (
                 <tr key={`${refrigerator.id}-${sensor.id}`} className={isChecked ? 'row-selected' : ''}>

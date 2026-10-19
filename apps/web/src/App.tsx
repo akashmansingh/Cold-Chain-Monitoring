@@ -60,7 +60,6 @@ export default function App() {
       <Sidebar
         activeView={view}
         onNavigate={navigate}
-        gatewayHeartbeatIso={latestRecordedAt}
         isGatewayOnline={reportingCount !== undefined ? reportingCount > 0 : true}
         isOpenMobile={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}

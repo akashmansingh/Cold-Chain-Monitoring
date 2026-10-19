@@ -290,7 +290,7 @@ body[data-theme='dark'] .pill-tag.new {
   color: var(--text);
 }
 
-.footer-heartbeat {
+.footer-version {
   font-size: 11px;
   color: var(--text-muted);
 }

@@ -112,7 +112,7 @@ export function getDemoDashboard(): DashboardData {
       refrigeratorId: 'REF-004',
       sensorId: 'NODE-D',
       severity: 'warning' as const,
-      message: 'Node NODE-D is offline. No heartbeat received in over 15 minutes.',
+      message: 'Node NODE-D is offline. No signal received in over 15 minutes.',
       createdAt: new Date(now - 900_000).toISOString(),
       acknowledged: false
     }
