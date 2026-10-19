@@ -24,19 +24,33 @@ export async function dashboardSummary() {
 
   const alerts: any[] = [];
   const readings = rows.map(row => {
-    // Map to frontend expected shape
-    const temperatureC = row.temp_ck ? Number(row.temp_ck) / 100 - 273.15 : 0;
-    const recordedAt = row.recorded_at ? new Date(row.recorded_at).toISOString() : new Date().toISOString();
-    
-    // Status logic
-    const offline = !row.recorded_at || Date.now() - new Date(row.recorded_at).getTime() > 10 * 60_000;
-    
-    let status = 'healthy';
-    if (offline) status = 'offline';
-    else if (row.excursion_status === 'LATCHED') status = 'critical';
-    else if (row.excursion_status === 'WARNING') status = 'warning';
+    const rawTemp = row.temp_ck !== null && row.temp_ck !== undefined ? Number(row.temp_ck) : null;
+    const temperatureC = rawTemp !== null ? Number((rawTemp / 100 - 273.15).toFixed(1)) : null;
+    const recordedAt = row.recorded_at ? new Date(row.recorded_at).toISOString() : null;
+    const humidityRh = row.humidity_rh !== null && row.humidity_rh !== undefined ? Number(row.humidity_rh) / 100 : null;
 
-    // Build alerts list from active excursions
+    // A node is considered offline if it has never recorded telemetry or the last heartbeat is > 10 minutes old
+    const now = Date.now();
+    const offline = !recordedAt || now - new Date(recordedAt).getTime() > 10 * 60_000;
+
+    let status = 'healthy';
+    if (offline) {
+      status = 'offline';
+    } else if (row.excursion_status === 'LATCHED') {
+      status = 'critical';
+    } else if (row.excursion_status === 'WARNING') {
+      status = 'warning';
+    } else if (temperatureC !== null) {
+      const min = row.target_min_c ? Number(row.target_min_c) : 2;
+      const max = row.target_max_c ? Number(row.target_max_c) : 8;
+      if (temperatureC < min - 2 || temperatureC > max + 2) {
+        status = 'critical';
+      } else if (temperatureC < min || temperatureC > max) {
+        status = 'warning';
+      }
+    }
+
+    // Build alerts list from active excursions or offline devices
     if (row.excursion_status) {
       alerts.push({
         id: `exc-${row.device_id}-${row.excursion_start}`,
@@ -45,6 +59,16 @@ export async function dashboardSummary() {
         severity: row.excursion_status === 'LATCHED' ? 'critical' : 'warning',
         message: `[${row.excursion_status}] ${row.excursion_cause} anomaly detected.`,
         createdAt: row.excursion_start,
+        acknowledged: false
+      });
+    } else if (offline) {
+      alerts.push({
+        id: `offline-${row.device_id}`,
+        refrigeratorId: row.unit_id,
+        sensorId: row.device_id,
+        severity: 'warning',
+        message: `Node ${row.device_id} is offline. No heartbeat received in over 10 minutes.`,
+        createdAt: recordedAt || new Date().toISOString(),
         acknowledged: false
       });
     }
@@ -76,7 +100,7 @@ export async function dashboardSummary() {
       telemetry: {
         sensorId: row.device_id,
         temperatureC,
-        humidityRh: row.humidity_rh ? Number(row.humidity_rh) / 100 : 0, // Assuming 5000 = 50.00%
+        humidityRh,
         recordedAt
       }
     };
