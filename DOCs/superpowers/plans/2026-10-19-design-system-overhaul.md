@@ -696,17 +696,17 @@ git commit -m "feat(ui): stage 7 - polish responsive layout, accessibility contr
 - Run: `npm run simulate`
 - Run: `npm run dev` verification
 
-- [ ] **Step 1: Update `scripts/simulate.ts` to test all scenarios from `DESIGN.md`**
+- [x] **Step 1: Update `scripts/simulate.ts` to test all scenarios from `DESIGN.md`**
 Verify the simulator tests:
 1. Normal fresh readings.
 2. Mains lost / fridge heating up (excursion triggered).
 3. Disconnected / offline node (verifying dashboard never displays 0°C or safe state).
 4. Recovery with latched excursion (verifying event remains latched).
 
-- [ ] **Step 2: Run `npm run simulate` and check database and API outputs**
+- [x] **Step 2: Run `npm run simulate` and check database and API outputs**
 Verify via `scripts/simulate.ts` that the database records and `/dashboard` response match truthful contracts.
 
-- [ ] **Step 3: Run full pre-flight audit checklist from Section 10 of `DESIGN.md`**
+- [x] **Step 3: Run full pre-flight audit checklist from Section 10 of `DESIGN.md`**
 Check each item:
 - Disconnected device cannot produce all-clear.
 - Missing/stale telemetry never represented as zeroes.
@@ -714,8 +714,8 @@ Check each item:
 - Tabular numerals active.
 - Light and Dark modes tested.
 
-- [ ] **Step 4: Final verification commit**
+- [x] **Step 4: Final verification commit**
 ```bash
-git add scripts/simulate.ts
+git add scripts/simulate.ts internal/database/seed.ts .gitignore
 git commit -m "test: stage 8 - verify end-to-end simulation against DESIGN.md pre-flight criteria"
 ```
