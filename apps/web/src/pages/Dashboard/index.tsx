@@ -1,2 +1,42 @@
-import { AlertList } from '../../components/alerts/AlertList'; import { ReadingsTable } from '../../components/dashboard/ReadingsTable'; import { TemperatureChart } from '../../components/dashboard/TemperatureChart'; import { MetricCard } from '../../components/ui/MetricCard'; import type { DashboardData } from '../../services/telemetryApi';
-export function Dashboard({data}:{data:DashboardData}) { const validTemps = data.readings.map(r=>r.telemetry.temperatureC).filter((t): t is number => t !== null && !isNaN(t)); const average = validTemps.length > 0 ? (validTemps.reduce((n,r)=>n+r,0)/validTemps.length).toFixed(1) + '°C' : '--.-°C'; return <main><section className="metric-grid"><MetricCard label="Monitored refrigerators" value={data.summary.totalRefrigerators} detail={`${data.summary.healthy} operating normally`} /><MetricCard label="Average temperature" value={average} detail="Across reporting sensors" tone="aqua"/><MetricCard label="Needs attention" value={data.summary.attention} detail="Temperature out of range" tone="amber"/><MetricCard label="Offline nodes" value={data.summary.offline} detail="No recent heartbeat" tone="slate"/></section><div className="top-grid"><TemperatureChart readings={data.readings}/><AlertList alerts={data.alerts}/></div><ReadingsTable readings={data.readings}/></main>; }
+import React from 'react';
+import { ExceptionStrip } from '../../components/dashboard/ExceptionStrip';
+import { OverviewMetrics } from '../../components/dashboard/OverviewMetrics';
+import { TemperatureChart } from '../../components/dashboard/TemperatureChart';
+import { AlertList } from '../../components/alerts/AlertList';
+import { ReadingsTable } from '../../components/dashboard/ReadingsTable';
+import type { DashboardData } from '../../services/telemetryApi';
+
+interface DashboardProps {
+  data: DashboardData;
+}
+
+export function Dashboard({ data }: DashboardProps) {
+  const { summary, readings, alerts } = data;
+
+  return (
+    <main className="dashboard-content" role="main">
+      {/* High-priority exception strip */}
+      <ExceptionStrip
+        outOfRangeCount={summary.attention}
+        offlineCount={summary.offline}
+        totalCount={summary.totalRefrigerators}
+      />
+
+      {/* Aligned 4-metric KPI row with thin dividers */}
+      <OverviewMetrics summary={summary} />
+
+      {/* Asymmetric 7/5 analysis grid */}
+      <div className="analysis-grid">
+        <TemperatureChart readings={readings} />
+        <AlertList
+          alerts={alerts}
+          offlineCount={summary.offline}
+          totalUnits={summary.totalRefrigerators}
+        />
+      </div>
+
+      {/* Full-width fleet comparison table */}
+      <ReadingsTable readings={readings} />
+    </main>
+  );
+}
