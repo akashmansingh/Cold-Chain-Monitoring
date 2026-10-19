@@ -1,1 +1,51 @@
-:root { --navy:#071d2e; --navy-2:#0b2a40; --ink:#102738; --muted:#6c7f8d; --paper:#f5f8fa; --card:#fff; --line:#e4ebef; --aqua:#27c9bb; --blue:#3784e8; --amber:#efaa34; --red:#df5b61; }
+:root {
+  /* OKLCH Semantic Tokens - Light Mode Baseline (DESIGN.md Section 5) */
+  --background: oklch(0.975 0.012 205);
+  --surface: oklch(0.995 0.004 205);
+  --surface-muted: oklch(0.95 0.015 215);
+  --text: oklch(0.25 0.035 240);
+  --text-muted: oklch(0.45 0.025 235);
+  --border: oklch(0.86 0.018 220);
+  --brand: oklch(0.38 0.08 185);
+  --brand-soft: oklch(0.92 0.035 185);
+  --critical: oklch(0.43 0.17 25);
+  --critical-soft: oklch(0.95 0.03 25);
+  --warning: oklch(0.43 0.12 75);
+  --warning-soft: oklch(0.95 0.035 80);
+  --success: oklch(0.39 0.11 160);
+  --success-soft: oklch(0.93 0.035 160);
+  --info: oklch(0.42 0.11 240);
+  --info-soft: oklch(0.94 0.025 240);
+  --focus-ring: oklch(0.52 0.12 190);
+
+  /* Typography System (DESIGN.md Section 6) */
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Spacing Scale (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Restrained Motion (120-180ms, cubic-bezier(0.2, 0.8, 0.2, 1)) */
+  --ease-restrained: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 140ms;
+  --duration-normal: 180ms;
+
+  /* Legacy aliases to prevent regressions during staged component overhaul */
+  --navy: oklch(0.22 0.035 235);
+  --navy-2: oklch(0.28 0.04 230);
+  --ink: var(--text);
+  --muted: var(--text-muted);
+  --paper: var(--background);
+  --card: var(--surface);
+  --line: var(--border);
+  --aqua: var(--brand);
+  --blue: var(--info);
+  --amber: var(--warning);
+  --red: var(--critical);
+}
