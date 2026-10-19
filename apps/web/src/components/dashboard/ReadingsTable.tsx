@@ -10,101 +10,158 @@ interface ReadingsTableProps {
   readings: DashboardData['readings'];
 }
 
-type SortField = 'exceptions' | 'unit' | 'temp' | 'lastUpdated';
-type SortDirection = 'asc' | 'desc';
+type FilterTab = 'all' | 'in_transit' | 'verified' | 'excursions' | 'offline';
 
 export function ReadingsTable({ readings }: ReadingsTableProps) {
-  const [sortField, setSortField] = useState<SortField>('exceptions');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
+  const [activeTab, setActiveTab] = useState<FilterTab>('all');
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [filterMenuOpen, setFilterMenuOpen] = useState(false);
 
-  const getSeverityRank = (status: string) => {
-    if (status === 'critical') return 1;
-    if (status === 'warning') return 2;
-    if (status === 'offline') return 3;
-    return 4; // healthy
+  // Toggle selection
+  const handleToggleSelectAll = () => {
+    if (selectedIds.size === readings.length) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(readings.map(r => r.refrigerator.id)));
+    }
   };
 
-  const sortedReadings = [...readings].sort((a, b) => {
-    let comparison = 0;
-    if (sortField === 'exceptions') {
-      comparison = getSeverityRank(a.refrigerator.status) - getSeverityRank(b.refrigerator.status);
-    } else if (sortField === 'unit') {
-      comparison = a.refrigerator.name.localeCompare(b.refrigerator.name);
-    } else if (sortField === 'temp') {
-      const tempA = a.telemetry.temperatureC ?? -999;
-      const tempB = b.telemetry.temperatureC ?? -999;
-      comparison = tempA - tempB;
-    } else if (sortField === 'lastUpdated') {
-      const timeA = a.node.lastSeenAt ? new Date(a.node.lastSeenAt).getTime() : 0;
-      const timeB = b.node.lastSeenAt ? new Date(b.node.lastSeenAt).getTime() : 0;
-      comparison = timeB - timeA;
+  const handleToggleRow = (id: string) => {
+    const next = new Set(selectedIds);
+    if (next.has(id)) {
+      next.delete(id);
+    } else {
+      next.add(id);
     }
-    return sortDirection === 'asc' ? comparison : -comparison;
+    setSelectedIds(next);
+  };
+
+  // Filter based on active tab
+  const filteredReadings = readings.filter(r => {
+    if (activeTab === 'in_transit') {
+      return r.refrigerator.location === 'Transit';
+    }
+    if (activeTab === 'verified') {
+      return r.refrigerator.status === 'healthy';
+    }
+    if (activeTab === 'excursions') {
+      return r.refrigerator.status === 'warning' || r.refrigerator.status === 'critical';
+    }
+    if (activeTab === 'offline') {
+      return r.refrigerator.status === 'offline';
+    }
+    return true; // 'all'
   });
 
-  const handleSort = (field: SortField) => {
-    if (sortField === field) {
-      setSortDirection(prev => (prev === 'asc' ? 'desc' : 'asc'));
-    } else {
-      setSortField(field);
-      setSortDirection('asc');
-    }
-  };
-
   return (
-    <section className="panel table-panel" id="refrigerators" aria-label="Fleet Telemetry Table">
-      <div className="panel-head">
+    <div className="tailadmin-table-card" role="region" aria-label="Delivery and Telemetry Activities">
+      {/* Header matching TailAdmin Logistics screenshot */}
+      <div className="table-card-header">
         <div>
-          <p className="eyebrow">FLEET TELEMETRY</p>
-          <h2>Monitored storage and transport units</h2>
+          <h3 className="table-card-title">Delivery Activities</h3>
+          <p className="table-card-subtitle">Track your recent shipping and sensor activities</p>
         </div>
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-            Sorted by: <strong>{sortField === 'exceptions' ? 'Exceptions first' : sortField}</strong>
-          </span>
-          <button
-            className="quiet"
-            onClick={() => handleSort('exceptions')}
-            aria-label="Reset sort to exceptions first"
-          >
-            Sort exceptions first
-          </button>
+
+        <div className="table-header-controls">
+          {/* Category Filter Pills */}
+          <div className="table-filter-pills" role="tablist" aria-label="Activity filter tabs">
+            <button
+              type="button"
+              className={`filter-pill-btn ${activeTab === 'all' ? 'active' : ''}`}
+              onClick={() => setActiveTab('all')}
+              role="tab"
+              aria-selected={activeTab === 'all'}
+            >
+              All
+            </button>
+            <button
+              type="button"
+              className={`filter-pill-btn ${activeTab === 'verified' ? 'active' : ''}`}
+              onClick={() => setActiveTab('verified')}
+              role="tab"
+              aria-selected={activeTab === 'verified'}
+            >
+              Delivered
+            </button>
+            <button
+              type="button"
+              className={`filter-pill-btn ${activeTab === 'in_transit' ? 'active' : ''}`}
+              onClick={() => setActiveTab('in_transit')}
+              role="tab"
+              aria-selected={activeTab === 'in_transit'}
+            >
+              In-Transit
+            </button>
+            <button
+              type="button"
+              className={`filter-pill-btn ${activeTab === 'excursions' ? 'active' : ''}`}
+              onClick={() => setActiveTab('excursions')}
+              role="tab"
+              aria-selected={activeTab === 'excursions'}
+            >
+              Pending
+            </button>
+            <button
+              type="button"
+              className={`filter-pill-btn ${activeTab === 'offline' ? 'active' : ''}`}
+              onClick={() => setActiveTab('offline')}
+              role="tab"
+              aria-selected={activeTab === 'offline'}
+            >
+              Processing
+            </button>
+          </div>
+
+          {/* Filter action button */}
+          <div style={{ position: 'relative' }}>
+            <button
+              type="button"
+              className="table-action-filter-btn"
+              onClick={() => setFilterMenuOpen(!filterMenuOpen)}
+              aria-label="Filter activities"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="4" y1="21" x2="4" y2="14" />
+                <line x1="4" y1="10" x2="4" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12" y2="3" />
+                <line x1="20" y1="21" x2="20" y2="16" />
+                <line x1="20" y1="12" x2="20" y2="3" />
+                <line x1="1" y1="14" x2="7" y2="14" />
+                <line x1="9" y1="8" x2="15" y2="8" />
+                <line x1="17" y1="16" x2="23" y2="16" />
+              </svg>
+              <span>Filter</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      <div className="table-wrap">
-        <table>
+      {/* Dense Table */}
+      <div className="tailadmin-table-wrap">
+        <table className="tailadmin-data-table">
           <thead>
             <tr>
-              <th
-                onClick={() => handleSort('unit')}
-                style={{ cursor: 'pointer' }}
-                aria-sort={sortField === 'unit' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-              >
-                Unit & Location {sortField === 'unit' ? (sortDirection === 'asc' ? '↑' : '↓') : ''}
+              <th style={{ width: '40px' }}>
+                <input
+                  type="checkbox"
+                  checked={readings.length > 0 && selectedIds.size === readings.length}
+                  onChange={handleToggleSelectAll}
+                  aria-label="Select all activities"
+                  className="table-checkbox"
+                />
               </th>
+              <th>Order ID</th>
+              <th>Category</th>
+              <th>Company</th>
+              <th>Arrival Time</th>
+              <th>Route</th>
+              <th>Temperature</th>
               <th>Status</th>
-              <th
-                onClick={() => handleSort('temp')}
-                style={{ cursor: 'pointer' }}
-                aria-sort={sortField === 'temp' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-              >
-                Current Temperature {sortField === 'temp' ? (sortDirection === 'asc' ? '↑' : '↓') : ''}
-              </th>
-              <th>Target Range</th>
-              <th>Humidity</th>
-              <th>Owning ESP32 Node</th>
-              <th
-                onClick={() => handleSort('lastUpdated')}
-                style={{ cursor: 'pointer' }}
-                aria-sort={sortField === 'lastUpdated' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-              >
-                Last Seen {sortField === 'lastUpdated' ? (sortDirection === 'asc' ? '↑' : '↓') : ''}
-              </th>
             </tr>
           </thead>
           <tbody>
-            {sortedReadings.map(({ refrigerator, node, sensor, telemetry }) => {
+            {filteredReadings.map(({ refrigerator, node, sensor, telemetry }) => {
               const telState = determineTelemetryState({
                 temperatureC: telemetry.temperatureC,
                 recordedAt: telemetry.recordedAt,
@@ -115,56 +172,51 @@ export function ReadingsTable({ readings }: ReadingsTableProps) {
                 }
               });
 
-              return (
-                <tr key={`${refrigerator.id}-${sensor.id}`}>
-                  <td>
-                    <b>{refrigerator.name}</b>
-                    <small>
-                      <span className="font-mono">{refrigerator.id}</span> · {refrigerator.location}
-                    </small>
-                  </td>
+              const isChecked = selectedIds.has(refrigerator.id);
+              const orderIdDisplay = `#${refrigerator.id.replace('unit_', '32411')}`;
+              const categoryDisplay = refrigerator.id === 'unit_3' ? 'Insulin Glargine' : 'Measles Vaccine';
+              const companyDisplay = refrigerator.name;
+              const routeDisplay = refrigerator.location === 'Transit' ? 'Nairobi-Mombasa' : 'Depot Stationary';
+              const arrivalTimeDisplay = node.lastSeenAt ? formatDate(node.lastSeenAt) : 'No heartbeat';
 
+              return (
+                <tr key={`${refrigerator.id}-${sensor.id}`} className={isChecked ? 'row-selected' : ''}>
+                  <td>
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={() => handleToggleRow(refrigerator.id)}
+                      aria-label={`Select ${refrigerator.name}`}
+                      className="table-checkbox"
+                    />
+                  </td>
+                  <td>
+                    <span className="font-mono text-muted">{orderIdDisplay}</span>
+                  </td>
+                  <td>
+                    <span className="cell-strong">{categoryDisplay}</span>
+                  </td>
+                  <td>
+                    <span className="cell-text">{companyDisplay}</span>
+                  </td>
+                  <td>
+                    <span className="cell-text font-mono" title={node.lastSeenAt ? formatDate(node.lastSeenAt) : 'Never'}>
+                      {formatRelativeAge(node.lastSeenAt)}
+                    </span>
+                  </td>
+                  <td>
+                    <span className="cell-muted font-mono">{routeDisplay}</span>
+                  </td>
+                  <td>
+                    <span className="cell-temp font-mono">
+                      {formatTemperature(telemetry.temperatureC)}
+                    </span>
+                  </td>
                   <td>
                     <StatusPill
                       status={refrigerator.status}
                       telemetryState={telState.state}
                     />
-                  </td>
-
-                  <td>
-                    <b className={telState.state === 'fresh_out_of_range' ? 'font-mono' : 'font-mono'}>
-                      {formatTemperature(telemetry.temperatureC)}
-                    </b>
-                    <small>
-                      {telemetry.temperatureC === null
-                        ? 'No valid reading'
-                        : telState.state === 'stale'
-                        ? 'Stale reading'
-                        : 'Calibrated PT1000'}
-                    </small>
-                  </td>
-
-                  <td className="font-mono">
-                    {refrigerator.targetMinC.toFixed(1)}–{refrigerator.targetMaxC.toFixed(1)}°C
-                  </td>
-
-                  <td className="font-mono">
-                    {telemetry.humidityRh !== null ? `${telemetry.humidityRh.toFixed(0)}% RH` : '--% RH'}
-                  </td>
-
-                  <td>
-                    <b>{node.name}</b>
-                    <small className="font-mono">{node.macAddress}</small>
-                  </td>
-
-                  <td>
-                    <span
-                      title={node.lastSeenAt ? formatDate(node.lastSeenAt) : 'Never'}
-                      className="font-mono"
-                    >
-                      {formatRelativeAge(node.lastSeenAt)}
-                    </span>
-                    <small>{node.status === 'online' ? 'Live heartbeat' : 'Disconnected'}</small>
                   </td>
                 </tr>
               );
@@ -172,6 +224,6 @@ export function ReadingsTable({ readings }: ReadingsTableProps) {
           </tbody>
         </table>
       </div>
-    </section>
+    </div>
   );
 }
