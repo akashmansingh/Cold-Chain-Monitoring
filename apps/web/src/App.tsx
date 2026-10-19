@@ -47,13 +47,23 @@ export default function App() {
     .sort()
     .pop();
 
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   return (
     <div className={`app theme-${theme}`} id="top">
+      {/* Mobile Drawer Overlay */}
+      <div
+        className={`sidebar-overlay ${mobileMenuOpen ? 'active' : ''}`}
+        onClick={() => setMobileMenuOpen(false)}
+        aria-hidden="true"
+      />
       <Sidebar
         activeView={view}
         onNavigate={navigate}
         gatewayHeartbeatIso={latestRecordedAt}
         isGatewayOnline={reportingCount !== undefined ? reportingCount > 0 : true}
+        isOpenMobile={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
       />
       <div className="content">
         <Header
@@ -65,6 +75,7 @@ export default function App() {
           lastUpdatedIso={latestRecordedAt}
           reportingCount={reportingCount}
           totalCount={totalCount}
+          onToggleMobileMenu={() => setMobileMenuOpen(prev => !prev)}
         />
         {data ? (
           view === 'dashboard' ? (

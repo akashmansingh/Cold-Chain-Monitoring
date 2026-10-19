@@ -10,6 +10,7 @@ interface HeaderProps {
   lastUpdatedIso?: string | null;
   reportingCount?: number;
   totalCount?: number;
+  onToggleMobileMenu?: () => void;
 }
 
 export function Header({
@@ -20,7 +21,8 @@ export function Header({
   onLogout,
   lastUpdatedIso,
   reportingCount,
-  totalCount
+  totalCount,
+  onToggleMobileMenu
 }: HeaderProps) {
   const [open, setOpen] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -71,9 +73,20 @@ export function Header({
 
   return (
     <header className="header">
-      <div>
-        <p className="eyebrow">OPERATIONS</p>
-        <h1>Cold-chain monitoring</h1>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        {onToggleMobileMenu && (
+          <button
+            className="mobile-menu-btn"
+            onClick={onToggleMobileMenu}
+            aria-label="Toggle navigation drawer"
+          >
+            ☰
+          </button>
+        )}
+        <div>
+          <p className="eyebrow">OPERATIONS</p>
+          <h1>Cold-chain monitoring</h1>
+        </div>
       </div>
 
       <div className="header-actions">

@@ -17,6 +17,8 @@ interface SidebarProps {
   onNavigate: (view: View) => void;
   gatewayHeartbeatIso?: string | null;
   isGatewayOnline?: boolean;
+  isOpenMobile?: boolean;
+  onCloseMobile?: () => void;
 }
 
 const items: [View, string, string][] = [
@@ -35,16 +37,22 @@ export function Sidebar({
   activeView,
   onNavigate,
   gatewayHeartbeatIso,
-  isGatewayOnline = true
+  isGatewayOnline = true,
+  isOpenMobile = false,
+  onCloseMobile
 }: SidebarProps) {
   return (
-    <aside className="sidebar" aria-label="Main Navigation">
+    <aside
+      className={`sidebar ${isOpenMobile ? 'mobile-open' : ''}`}
+      aria-label="Main Navigation"
+    >
       <a
         className="brand"
         href="#top"
         onClick={e => {
           e.preventDefault();
           onNavigate('dashboard');
+          onCloseMobile?.();
         }}
         aria-label="COLDCHAIN Dashboard Home"
       >
@@ -55,7 +63,10 @@ export function Sidebar({
         {items.map(([view, name, icon]) => (
           <button
             key={view}
-            onClick={() => onNavigate(view)}
+            onClick={() => {
+              onNavigate(view);
+              onCloseMobile?.();
+            }}
             className={activeView === view ? 'active' : ''}
             aria-current={activeView === view ? 'page' : undefined}
           >
