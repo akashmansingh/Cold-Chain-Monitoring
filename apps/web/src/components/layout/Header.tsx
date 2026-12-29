@@ -101,6 +101,7 @@ export function Header({
 
       {/* Right Area: Actions, Notification, Theme, Profile */}
       <div className="header-right">
+        {mode === 'demo' && <span className="demo-flag" role="status">Demo data, not live</span>}
         {/* Freshness / Refresh action */}
         <button
           type="button"

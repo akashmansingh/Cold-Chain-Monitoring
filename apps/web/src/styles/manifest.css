@@ -46,3 +46,4 @@ body { font-variant-numeric: tabular-nums; }
 
 .manifest-page { display:flex; flex-direction:column; gap:24px; }
 .manifest-title { margin:0; font:400 clamp(2rem,5vw,4rem)/1.05 var(--font-stencil); }
+.demo-flag { padding:6px 12px; background:var(--signal); color:#10282b; font-weight:700; border:2px dashed #10282b; }
