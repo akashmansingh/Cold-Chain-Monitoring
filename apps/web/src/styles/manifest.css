@@ -44,3 +44,5 @@ body { font-variant-numeric: tabular-nums; }
 @keyframes rise { from { transform:scaleY(0); } }
 @media (prefers-reduced-motion: reduce) { .bay-fill { animation:none; } }
 
+.manifest-page { display:flex; flex-direction:column; gap:24px; }
+.manifest-title { margin:0; font:400 clamp(2rem,5vw,4rem)/1.05 var(--font-stencil); }
