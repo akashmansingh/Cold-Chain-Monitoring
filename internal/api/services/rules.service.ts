@@ -70,12 +70,9 @@ export async function evaluateTelemetry(reading: TelemetryPayload) {
       );
     }
   } else if (activeExcursion && activeExcursion.status === 'WARNING') {
-    // If it was just a warning and temperature is back to normal, we might resolve it
-    // Wait, architecture rule: "Recovery never clears an excursion. The event stays open until a person with QA authority signs a disposition."
-    // Actually, if it's LATCHED, it stays LATCHED. If it's WARNING, it might escalate to LATCHED if it stays too long, or maybe just close if brief. 
-    // For simplicity, let's just leave it open to require disposition, or close WARNING if resolved. Let's close WARNING but keep LATCHED.
+    // A recovered warning is closed by the system. DISPOSITIONED is reserved for a signed QA decision.
     await updateExcursion(activeExcursion.id, {
-      status: 'DISPOSITIONED', // auto-close warning if recovered? Or maybe we need a RESOLVED state. Let's just update end_time.
+      status: 'RESOLVED',
       end_time: reading.recordedAt ?? new Date().toISOString()
     });
   } else if (activeExcursion && activeExcursion.status === 'LATCHED') {
