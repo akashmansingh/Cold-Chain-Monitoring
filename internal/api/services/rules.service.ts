@@ -16,44 +16,36 @@ const FLAGS = {
   TAMPER: 1 << 5
 };
 
+export interface Thresholds {
+  target_min_c: number | string | null;
+  target_max_c: number | string | null;
+  freeze_sensitive: boolean;
+}
+
+/** Flags and temperature are checked independently; the more severe result wins. */
+export function classifyBreach(flags: number, tempC: number, t: Thresholds) {
+  const found: { status: 'WARNING' | 'LATCHED'; cause: string }[] = [];
+
+  if (t.target_max_c !== null && tempC > Number(t.target_max_c)) {
+    found.push({ status: 'LATCHED', cause: 'TEMP_HIGH' });
+  } else if (t.target_min_c !== null && tempC < Number(t.target_min_c)) {
+    found.push({ status: t.freeze_sensitive ? 'LATCHED' : 'WARNING', cause: 'TEMP_LOW' });
+  }
+  if (flags & FLAGS.TAMPER) found.push({ status: 'LATCHED', cause: 'TAMPER' });
+  if (flags & FLAGS.DOOR_OPEN) found.push({ status: 'WARNING', cause: 'DOOR_OPEN' });
+  if (flags & FLAGS.MAINS_LOST) found.push({ status: 'WARNING', cause: 'MAINS_LOST' });
+
+  const worst = found.find(f => f.status === 'LATCHED') ?? found[0];
+  return worst ? { isBreach: true, ...worst } : { isBreach: false, status: 'NORMAL', cause: '' };
+}
+
 export async function evaluateTelemetry(reading: TelemetryPayload) {
   const thresholds = await getDeviceProductThresholds(reading.deviceId);
   if (!thresholds) return; // No active assignment or product data
 
   const tempC = reading.temp_cK / 100 - 273.15; // cK to C
   const activeExcursion = await getActiveExcursion(reading.deviceId);
-
-  let isBreach = false;
-  let cause = '';
-  let status = 'NORMAL';
-
-  // 1. Immediate Critical Rules
-  if (reading.flags & FLAGS.DOOR_OPEN) {
-    isBreach = true;
-    cause = 'DOOR_OPEN';
-    status = 'WARNING';
-  } else if (reading.flags & FLAGS.MAINS_LOST) {
-    isBreach = true;
-    cause = 'MAINS_LOST';
-    status = 'WARNING';
-  } else if (reading.flags & FLAGS.TAMPER) {
-    isBreach = true;
-    cause = 'TAMPER';
-    status = 'LATCHED'; // immediate quarantine
-  }
-
-  // 2. Temperature Rules
-  if (!isBreach && thresholds.target_max_c !== null) {
-    if (tempC > thresholds.target_max_c) {
-      isBreach = true;
-      cause = 'TEMP_HIGH';
-      status = 'LATCHED'; // Excursion latched
-    } else if (tempC < thresholds.target_min_c) {
-      isBreach = true;
-      cause = 'TEMP_LOW';
-      status = thresholds.freeze_sensitive ? 'LATCHED' : 'WARNING';
-    }
-  }
+  const { isBreach, status, cause } = classifyBreach(reading.flags, tempC, thresholds);
 
   // State Machine Updates
   if (isBreach) {
@@ -61,7 +53,9 @@ export async function evaluateTelemetry(reading: TelemetryPayload) {
       // Update existing excursion
       const newStatus = status === 'LATCHED' ? 'LATCHED' : activeExcursion.status;
       await updateExcursion(activeExcursion.id, { 
-        status: newStatus, 
+        status: newStatus,
+        // Record what caused the escalation, keeping the first cause otherwise
+        cause: status === 'LATCHED' && activeExcursion.status !== 'LATCHED' ? cause : undefined,
         peak_temp: tempC 
       });
     } else {

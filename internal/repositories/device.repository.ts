@@ -62,10 +62,11 @@ export async function updateExcursion(id: string, updates: any) {
     UPDATE excursions 
     SET status = COALESCE($2, status), 
         end_time = COALESCE($3, end_time), 
-        peak_temp = GREATEST(peak_temp, $4)
+        peak_temp = GREATEST(peak_temp, $4),
+        cause = COALESCE($5, cause)
     WHERE id = $1
     RETURNING *;
   `;
-  const result = await pool.query(query, [id, updates.status, updates.end_time, updates.peak_temp]);
+  const result = await pool.query(query, [id, updates.status, updates.end_time, updates.peak_temp, updates.cause]);
   return result.rows[0];
 }
