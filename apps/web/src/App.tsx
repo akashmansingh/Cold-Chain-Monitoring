@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { excursions, stats, type History, type Range } from './analytics/model';
 import { useHistory } from './analytics/useHistory';
+import type { ThemeChoice } from './analytics/ThemeToggle';
 import { Sidebar } from './analytics/Sidebar';
 import { RangeMap } from './analytics/RangeMap';
 import { TemperaturePlot } from './analytics/TemperaturePlot';
@@ -8,31 +9,38 @@ import { duration, percent, temp, when } from './analytics/format';
 import { determineTelemetryState } from './utils/telemetryState';
 import { formatRelativeAge } from './utils/formatRelativeAge';
 
-type Theme = 'light' | 'dark';
 const RANGE_LABELS: Record<Range, string> = { '24h': '24 hours', '7d': '7 days', '30d': '30 days' };
 
-const storedTheme = (): Theme => {
-  try { return localStorage.getItem('coldchain-theme-v2') === 'dark' ? 'dark' : 'light'; }
+const storedTheme = (): ThemeChoice => {
+  try {
+    const saved = localStorage.getItem('coldchain-theme-v2');
+    return saved === 'dark' || saved === 'system' ? saved : 'light';
+  }
   catch { return 'light'; }
 };
 
 export default function App() {
   const [range, setRange] = useState<Range>('24h');
-  const [theme, setTheme] = useState<Theme>(storedTheme);
+  const [theme, setTheme] = useState<ThemeChoice>(storedTheme);
   const [picked, setPicked] = useState('');
   const { history, source, showSample } = useHistory(range);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
     try { localStorage.setItem('coldchain-theme-v2', theme); } catch { /* preference only */ }
+    const system = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      document.documentElement.dataset.theme = theme === 'system' ? (system.matches ? 'dark' : 'light') : theme;
+    };
+    apply();
+    system.addEventListener('change', apply);
+    return () => system.removeEventListener('change', apply);
   }, [theme]);
 
   const excursionCount = history ? history.units.flatMap(excursions).length : null;
 
   return (
     <div className="shell">
-      <Sidebar ready={Boolean(history?.units.length)} excursionCount={excursionCount} theme={theme}
-        onToggleTheme={() => setTheme(theme === 'light' ? 'dark' : 'light')} />
+      <Sidebar ready={Boolean(history?.units.length)} excursionCount={excursionCount} theme={theme} onThemeChange={setTheme} />
       <div className="page">
       <header className="top">
         <h1>Cold chain analytics</h1>

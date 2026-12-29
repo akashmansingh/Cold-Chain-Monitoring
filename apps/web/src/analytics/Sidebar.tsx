@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
+import { ThemeToggle, type ThemeChoice } from './ThemeToggle';
 
 export const SECTIONS = [
   { id: 'overview', label: 'Overview' },
@@ -7,8 +8,8 @@ export const SECTIONS = [
   { id: 'units', label: 'Units' }
 ] as const;
 
-export function Sidebar({ ready, excursionCount, theme, onToggleTheme }: {
-  ready: boolean; excursionCount: number | null; theme: 'light' | 'dark'; onToggleTheme: () => void;
+export function Sidebar({ ready, excursionCount, theme, onThemeChange }: {
+  ready: boolean; excursionCount: number | null; theme: ThemeChoice; onThemeChange: (next: ThemeChoice) => void;
 }) {
   const [active, setActive] = useState(0);
 
@@ -44,7 +45,7 @@ export function Sidebar({ ready, excursionCount, theme, onToggleTheme }: {
           </a>
         ))}
       </nav>
-      <button className="button" onClick={onToggleTheme}>{theme === 'light' ? 'Dark theme' : 'Light theme'}</button>
+      <ThemeToggle value={theme} onChange={onThemeChange} />
     </aside>
   );
 }
