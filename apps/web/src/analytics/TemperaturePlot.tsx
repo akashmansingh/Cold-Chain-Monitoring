@@ -67,9 +67,9 @@ export function TemperaturePlot({ history, unit }: { history: History; unit: Uni
           ))}
           {[unit.targetMinC, unit.targetMaxC].map(v => <line key={v} className="limit" x1={L} x2={width - R} y1={y(v)} y2={y(v)} />)}
           {runs.map(run => (
-            <g key={run[0]}>
+            <g key={`${unit.id}-${history.range}-${run[0]}`} className="run">
               <path className="envelope" d={envelope(run)} />
-              <path className="trace" d={line(run)} />
+              <path className="trace" d={line(run)} pathLength={1} />
               {run.length === 1 && <circle className="dot" cx={x(run[0])} cy={y(unit.buckets[run[0]]!.mean)} r="2" />}
             </g>
           ))}
