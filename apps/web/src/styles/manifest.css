@@ -1,0 +1,19 @@
+/* Reefer manifest: container paint, stencilled numbers, safety-amber signals. */
+:root, body[data-theme='light'] {
+  --background:#e4ebe8; --surface:#f7faf8; --surface-muted:#d6e1dd;
+  --text:#0f2a2c; --text-muted:#486265; --border:#9db3ae;
+  --reefer:#0b4447; --signal:#ffb000; --brand:#0b6b66; --focus-ring:#b86e00;
+  --tailadmin-blue:#0b6b66; --tailadmin-blue-light:#d3e8e3; --tailadmin-blue-hover:#084f4c;
+  --font-sans:'Atkinson Hyperlegible',Verdana,sans-serif; --font-mono:var(--font-sans);
+  --font-stencil:'Saira Stencil One',Impact,sans-serif;
+  --radius-card:4px; --radius-lg:4px; --radius-md:3px; --shadow-card:none; --shadow-card-hover:none;
+}
+body[data-theme='dark'] {
+  --background:#071d20; --surface:#0d2b2f; --surface-muted:#143a3f;
+  --text:#e3f1ed; --text-muted:#9bbab6; --border:#2b5659;
+  --reefer:#04282b; --brand:#62d1c2; --focus-ring:#ffb000;
+  --tailadmin-blue:#62d1c2; --tailadmin-blue-light:#123f42; --tailadmin-blue-hover:#8ce0d4;
+}
+body { font-variant-numeric: tabular-nums; }
+:focus-visible { outline:3px solid var(--focus-ring); outline-offset:2px; }
+
