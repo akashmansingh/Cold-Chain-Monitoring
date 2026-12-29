@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { excursions, stats, type History, type Range } from './analytics/model';
 import { useHistory } from './analytics/useHistory';
+import { Sidebar } from './analytics/Sidebar';
 import { RangeMap } from './analytics/RangeMap';
 import { TemperaturePlot } from './analytics/TemperaturePlot';
 import { duration, percent, temp, when } from './analytics/format';
@@ -26,26 +27,27 @@ export default function App() {
     try { localStorage.setItem('coldchain-theme-v2', theme); } catch { /* preference only */ }
   }, [theme]);
 
+  const excursionCount = history ? history.units.flatMap(excursions).length : null;
+
   return (
-    <div className="page">
+    <div className="shell">
+      <Sidebar ready={Boolean(history?.units.length)} excursionCount={excursionCount} theme={theme}
+        onToggleTheme={() => setTheme(theme === 'light' ? 'dark' : 'light')} />
+      <div className="page">
       <header className="top">
         <h1>Cold chain analytics</h1>
-        <div className="controls">
-          <div className="segmented" role="group" aria-label="Time range">
-            {(Object.keys(RANGE_LABELS) as Range[]).map(r => (
-              <button key={r} aria-pressed={r === range} onClick={() => setRange(r)}>{RANGE_LABELS[r]}</button>
-            ))}
-          </div>
-          <button className="button" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
-            {theme === 'light' ? 'Dark theme' : 'Light theme'}
-          </button>
+        <div className="segmented" role="group" aria-label="Time range"
+          style={{ '--active': Object.keys(RANGE_LABELS).indexOf(range) } as CSSProperties}>
+          {(Object.keys(RANGE_LABELS) as Range[]).map(r => (
+            <button key={r} aria-pressed={r === range} onClick={() => setRange(r)}>{RANGE_LABELS[r]}</button>
+          ))}
         </div>
       </header>
 
       {source === 'sample' && <p className="notice" role="status">Sample data. These units and readings are illustrative, not from your sensors.</p>}
       {source === 'lost' && <p className="notice alert" role="alert">Connection lost. Showing the last readings received; retrying every minute.</p>}
 
-      {!history || history.range !== range ? (
+      {!history ? (
         <p className="empty" role="status">Loading readings…</p>
       ) : history.units.length === 0 ? (
         <div className="empty">
@@ -53,8 +55,12 @@ export default function App() {
           <button className="button" onClick={showSample}>View sample data</button>
         </div>
       ) : (
-        <Report history={history} picked={picked} onPick={setPicked} sample={source === 'sample'} />
+        /* The previous window stays on screen, dimmed, while the next one loads. */
+        <div className={history.range === range ? 'report' : 'report stale'} aria-busy={history.range !== range}>
+          <Report history={history} picked={picked} onPick={setPicked} sample={source === 'sample'} />
+        </div>
       )}
+      </div>
     </div>
   );
 }
@@ -100,6 +106,7 @@ function Report({ history, picked, onPick, sample }: { history: History; picked:
 
   return (
     <main>
+      <section id="overview">
       <dl className="figures">
         {figures.map(([label, value, note]) => (
           <div key={label}><dt>{label}</dt><dd>{value}</dd><dd className="note">{note}</dd></div>
@@ -108,15 +115,19 @@ function Report({ history, picked, onPick, sample }: { history: History; picked:
 
       <RangeMap history={history} selected={unit.id} onSelect={onPick} />
 
-      <div className="split">
+      </section>
+
+      <div id="temperature">
         <TemperaturePlot history={history} unit={unit} />
-        <section className="panel events" aria-labelledby="events-title">
+      </div>
+
+        <section id="excursions" className="panel events" aria-labelledby="events-title">
           <header className="panel-head"><h2 id="events-title">Excursions</h2></header>
           {events.length === 0 ? <p className="quiet">No out-of-range readings in this window.</p> : (
             <ol>
               {events.map(e => (
                 <li key={`${e.unit.id}-${e.from}`}>
-                  <button onClick={() => onPick(e.unit.id)}>
+                  <button onClick={() => { onPick(e.unit.id); document.getElementById('temperature')?.scrollIntoView(); }}>
                     <i className={`cell ${e.kind}`} />
                     <strong>{e.unit.name}</strong>
                     <span className="peak">{temp(e.peak)}</span>
@@ -127,9 +138,8 @@ function Report({ history, picked, onPick, sample }: { history: History; picked:
             </ol>
           )}
         </section>
-      </div>
 
-      <section className="panel" aria-labelledby="units-title">
+      <section id="units" className="panel" aria-labelledby="units-title">
         <header className="panel-head">
           <h2 id="units-title">Units</h2>
           <button className="button" onClick={download}>Download CSV</button>
