@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import { telemetrySchema } from '../validators/telemetry.schema.js';
 import { insertTelemetry, getLastTelemetry } from '../../repositories/telemetry.repository.js';
 import { evaluateTelemetry } from '../services/rules.service.js';
+import { isStaleReading } from '../services/sequence.js';
 import crypto from 'node:crypto';
 
 export async function createTelemetry(req: Request, res: Response) {
@@ -12,10 +13,10 @@ export async function createTelemetry(req: Request, res: Response) {
   
   // Basic validation for sequence gaps (simplified)
   const lastRecord = await getLastTelemetry(data.deviceId);
-  if (lastRecord && data.seq <= lastRecord.seq) {
+  if (isStaleReading(data, lastRecord)) {
     // Already processed or out of order - simple deduplication
     // In a real message broker queue, we might buffer it.
-    return res.status(200).json({ status: 'ignored', reason: 'seq <= last_seq' });
+    return res.status(200).json({ status: 'ignored', reason: 'duplicate or out of order' });
   }
 
   // Integrity checks (Placeholder for HMAC/Signature validation)

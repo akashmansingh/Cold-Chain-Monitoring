@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import { errorHandler } from './middleware/error.middleware.js';
+import { analyticsRouter } from './routes/analytics.routes.js';
 import { dashboardRouter } from './routes/dashboard.routes.js';
 import { healthRouter } from './routes/health.routes.js';
 import { telemetryRouter } from './routes/telemetry.routes.js';
@@ -13,6 +14,6 @@ app.use((req, _res, next) => {
   if (route) req.url = `/api/${route}`;
   next();
 });
-app.use('/api/health', healthRouter); app.use('/api/dashboard', dashboardRouter); app.use('/api/telemetry', telemetryRouter);
+app.use('/api/health', healthRouter); app.use('/api/dashboard', dashboardRouter); app.use('/api/telemetry', telemetryRouter); app.use('/api/analytics', analyticsRouter);
 app.use(errorHandler);
 export default app;
